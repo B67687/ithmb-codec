@@ -22,7 +22,7 @@ Pure Rust decoder and encoder for Apple `.ithmb` thumbnail-cache files — the f
 ithmb-core = { git = "https://github.com/B67687/ithmb-codec", branch = "main" }
 
 # Or from crates.io:
-# ithmb-core = "1.9.10"
+# ithmb-core = "1.9.13"
 ```
 
 ### Basic decode

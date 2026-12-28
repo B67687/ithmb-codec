@@ -217,7 +217,7 @@ Every project MUST document its whole-project state machine at `docs/PROJECT_MOD
 
 ```
 Ithmb-Codec/: Rust workspace, 5 members, fuzz/ excluded from the workspace
-+-- Cargo.toml: workspace manifest: version 1.9.10, edition 2024, rust-version 1.88.0, MIT
++-- Cargo.toml: workspace manifest: version 1.9.13, edition 2024, rust-version 1.88.0, MIT
 +-- crates/ithmb-core/: the codec library (lib + cdylib), all decoder logic
 +-- crates/ithmb-cli/: the ithmb CLI binary (clap, png output)
 +-- crates/ithmb-gen/: sample generator binary for synthetic test vectors
@@ -572,7 +572,7 @@ Load handling: the 8 MB file size guard prevents OOM from pathological input;
 ### MACRO: Release Strategy
 
 ```
-Versioning scheme: Semantic Versioning (workspace version 1.9.10; ithmb-core 1.9.10, ithmb-cli 1.9.5 (independent per docs/RELEASE_TRAIN.md:26))
+Versioning scheme: Semantic Versioning (workspace version 1.9.13; ithmb-core 1.9.13, ithmb-cli 1.9.6 (independent per docs/RELEASE_TRAIN.md:26))
 Release cadence: tag-based (v* tags trigger release.yml), milestone-driven
 Changelog: git-cliff generated from conventional commits (cliff.toml), committed as CHANGELOG.md
 ```

@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 
-## [Unreleased]
+## [1.9.13] - 2026-12-28
 
 ### Fixed
 
@@ -32,6 +32,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/),
     unit tests, a 76-byte classic-layout MHNI test and a CLI message test.
   - Docs: `docs/FORMAT.md` §3.1.1 (device layout), §3.2.5 (layout detection),
     §3.2.9 (device MHOD strings).
+  - `ithmb-cli` 1.9.6: the `--open` external-reference message above.
+  - Dependency: `serde_json` 1.0.151 → 1.0.157 (2026-12 audit advisories; test
+    dependency of `ithmb-wasm`).
+
+## [1.9.12] - skipped
+
+No 1.9.12 release; 1.9.13 is the next release after 1.9.11.
 
 ## [1.9.11] - 2026-11-27
 
