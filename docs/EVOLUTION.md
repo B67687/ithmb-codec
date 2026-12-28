@@ -3,7 +3,7 @@
 This document describes the evolution of the `ithmb` codec from its original C# implementation to the current Rust workspace, the rationale behind each major decision, and the relationship between the two.
 
 > **C# repository (archived):** [B67687/Ithmb-Codec-CSharp](https://github.com/B67687/Ithmb-Codec-CSharp)
-> **Rust repository (current):** [B67687/Ithmb-Codec](https://github.com/B67687/Ithmb-Codec)
+> **Rust repository (current):** [B67687/ithmb-codec](https://github.com/B67687/ithmb-codec)
 
 ---
 
@@ -78,7 +78,7 @@ The initial Rust port prioritized coverage over thoroughness. Comparing the two 
 
 ### ADR-2: C ABI plugin as a separate repository
 
-**Decision:** Extract the ImageGlass C ABI plugin into its own repo ([ImageGlass-Ithmb-Plugin](https://github.com/B67687/ImageGlass-Ithmb-Plugin)) rather than keeping it in the workspace.
+**Decision:** Extract the ImageGlass C ABI plugin into its own repo ([imageglass-ithmb-plugin](https://github.com/B67687/imageglass-ithmb-plugin)) rather than keeping it in the workspace.
 
 **Rationale:** The plugin has different dependencies (ImageGlass SDK), build profile (Native AOT cdylib), and release cycle. Co-locating it forced every workspace member to deal with ABI concerns. Splitting let the core codec evolve independently.
 

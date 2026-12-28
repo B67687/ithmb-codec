@@ -167,7 +167,7 @@ are useful for identifying decoders with heavy-tailed latency
 distributions (where max >> mean).
 
 The CI pipeline runs a benchmark regression check after each push.
-Results are compared against [`.github/baseline.json`](https://github.com/B67687/Ithmb-Codec/blob/main/.github/baseline.json) with a 1.25× threshold.
+Results are compared against [`.github/baseline.json`](https://github.com/B67687/ithmb-codec/blob/main/.github/baseline.json) with a 1.25× threshold.
 If the threshold is exceeded the CI run fails, preventing unnoticed regressions.
 
 ## Decoder Throughput (Baseline)
@@ -187,4 +187,4 @@ Decoders listed in standard order used across both Rust and C# repos.
 | Reordered RGB555  | —       | 108 µs  | 458 µs  | 619 µs  |
 
 > Reordered RGB555 is square-only (w == h). 720×480 uses 512×512 as the nearest equivalent.
-> For CI baseline, encoder throughput, and full data, see [`.github/baseline.json`](https://github.com/B67687/Ithmb-Codec/blob/main/.github/baseline.json).
+> For CI baseline, encoder throughput, and full data, see [`.github/baseline.json`](https://github.com/B67687/ithmb-codec/blob/main/.github/baseline.json).

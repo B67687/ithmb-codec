@@ -181,7 +181,7 @@ Follow `docs/RELEASING.md`. In short: bump `Cargo.toml` (workspace) + CHANGELOG 
 ## Key Decisions
 
 - **SIMD compiled unconditionally**: SSE2/AVX2 for x64, NEON for ARM64 (runtime dispatch)
-- **C ABI plugin in separate repo**: [ImageGlass-Ithmb-Plugin](https://github.com/B67687/imageglass-ithmb-plugin)
+- **C ABI plugin in separate repo**: [imageglass-ithmb-plugin](https://github.com/B67687/imageglass-ithmb-plugin)
 - **53 built-in profiles**: embedded in binary, optionally overridable via external `profiles.json`
 - **File size guard**: 8 MB max (ADR-0005), sized from our sample survey to cover observed real-world files with ~10× margin
 - **`cache` / `metrics` are feature-gated**; `c` is a feature too (cdylib only when enabled)

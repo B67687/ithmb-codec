@@ -7,7 +7,7 @@ How to ship a new version of Ithmb-Codec. The dev/public dual-repo ritual lives 
 ## Prerequisites (every release)
 
 - `./scripts/local-ci.sh` passes (fmt, clippy `-D warnings`, full tests, builds, deny, audit, C-API).
-- For core-decoder changes: the wasm has been regenerated and shipped to `Ithmb-Codec-Web` (see AGENTS.md "WASM Regeneration").
+- For core-decoder changes: the wasm has been regenerated and shipped to `ithmb-codec-web` (see AGENTS.md "WASM Regeneration").
 - The public repo's CI (`pr-checks` + `ci-full`) is green on the last ship. (If only the private dev repo is red, that's the billing block — public is the gate.)
 
 ## Steps
@@ -18,7 +18,7 @@ How to ship a new version of Ithmb-Codec. The dev/public dual-repo ritual lives 
 4. **Ship to public** — branch from `public/main`, cherry-pick the net commits (collapse split/revert pairs), verify `git diff --quiet <dev-head> <branch>` is empty, push `public <branch>:main`.
 5. **Tag on the PUBLIC repo** — `git tag vX.Y.Z` + push. The tag gates `release.yml` (GitHub Release + Python wheels). Do NOT skip this — untagged versions lose traceability (early 1.9.x versions shipped untagged once).
 6. **crates.io** — manual, out-of-band: `cargo publish -p ithmb-core` (and `-p ithmb-cli` if bumped). Verify the published version on crates.io. **Python (`ithmb-core`)** — the PyPI distribution is `ithmb-core` (`pip install ithmb-core`, https://pypi.org/project/ithmb-core/; the import name stays `ithmb_core`, and the old `ithmb-codec` PyPI project is frozen and will be deprecated). Every dev push trial-publishes to TestPyPI via `test-publish.yml` (environment `testpypi`, no approval); public `v*` tags publish wheels + sdist to real PyPI via `publish.yml` after manual approval (environment `pypi`). OIDC trusted publishing only — no API tokens anywhere.
-7. **Web side** — if the decoder changed, `Ithmb-Codec-Web` gets its own version bump (1.4.x → next) with a changelog entry referencing the core change.
+7. **Web side** — if the decoder changed, `ithmb-codec-web` gets its own version bump (1.4.x → next) with a changelog entry referencing the core change.
 
 ## Baseline refresh (benchmark)
 

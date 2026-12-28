@@ -1,6 +1,6 @@
 # What Is This?
 
-This is a pure Rust codec for Apple's `.ithmb` thumbnail format — used as a Rust library, a standalone CLI tool, or as an [ImageGlass plugin](https://github.com/B67687/ImageGlass-Ithmb-Plugin) on Windows.
+This is a pure Rust codec for Apple's `.ithmb` thumbnail format — used as a Rust library, a standalone CLI tool, or as an [ImageGlass plugin](https://github.com/B67687/imageglass-ithmb-plugin) on Windows.
 
 ## What's an .ithmb File?
 
@@ -13,7 +13,7 @@ There are two kinds:
 
 ## What Does the Codec Do?
 
-It reads an `.ithmb` file and converts it to a normal image (BGRA pixels). You can use it as a [Rust library crate](https://crates.io/crates/ithmb-core), as a standalone CLI tool, or as an [ImageGlass plugin](https://github.com/B67687/ImageGlass-Ithmb-Plugin).
+It reads an `.ithmb` file and converts it to a normal image (BGRA pixels). You can use it as a [Rust library crate](https://crates.io/crates/ithmb-core), as a standalone CLI tool, or as an [ImageGlass plugin](https://github.com/B67687/imageglass-ithmb-plugin).
 
 The logic goes:
 

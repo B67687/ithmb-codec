@@ -22,7 +22,7 @@
 #   2  USAGE/ENV     misconfiguration (missing gh, config, etc.)
 #
 # Config: read from scripts/check-parity.config (next to this script).
-#   REPO_SLUG      the Dev repo where CI runs, e.g. B67687/Ithmb-Codec-Web-Dev
+#   REPO_SLUG      the Dev repo where CI runs, e.g. B67687/ithmb-codec-web-Dev
 #   WORKFLOWS      space-separated workflow names carrying the migrated checks
 #   LOCAL_CMD      command that runs ALL migrated checks locally (exit 0 = pass)
 #   EXPECT_LOCAL   expected local status: pass | fail

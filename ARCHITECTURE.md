@@ -36,7 +36,7 @@
 
 
                      ┌──────────────────────┐
-                     │ ImageGlass-Ithmb-Plugin│
+                     │ imageglass-ithmb-plugin│
                      │ (separate repo)       │
                      │                      │
                      │ Uses ithmb-core      │

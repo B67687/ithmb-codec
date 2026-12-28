@@ -46,7 +46,7 @@ Linux-runnable CI checks; macOS/Windows legs stay on GitHub),
 LOCAL-ONLY (no CI gate, see TECH_DEBT PYM-01): pymod —
 `(cd pymod && uv run --frozen pytest && uv run --frozen ruff check . && uv run --frozen basedpyright)`.
 
-## Plugin (`Imageglass-Ithmb-Plugin/.github/workflows/ci.yml`)
+## Plugin (`imageglass-ithmb-plugin/.github/workflows/ci.yml`)
 
 Trigger: push to main + tags `v*`, PRs to main. Env: `RUSTFLAGS: ""`,
 toolchain 1.88.0, 3-OS build matrix (ubuntu/macos/windows → linux/macos/windows zips).
@@ -64,7 +64,7 @@ toolchain 1.88.0, 3-OS build matrix (ubuntu/macos/windows → linux/macos/window
 Local mirror: `scripts/check-local.sh`. Release notes rule: current version's
 section ONLY, draft first, human publishes (see RELEASE_TRAIN.md).
 
-## Web (`Ithmb-Codec-Web/.github/workflows/ci.yml`)
+## Web (`ithmb-codec-web/.github/workflows/ci.yml`)
 
 Runs on BOTH dev + public repos (public CI = free fallback; dev has a
 2,000-min private limit). Trigger: push to main + PRs, minus docs-only

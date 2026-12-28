@@ -164,7 +164,7 @@ In the context of the ImageGlass v10 native plugin ABI being a Windows-only
 consumer,
 facing scope coupling between the format codec and a single GUI application,
 we decided to maintain the C ABI plugin in its own repository
-(ImageGlass-Ithmb-Plugin, ADR-0002)
+(imageglass-ithmb-plugin, ADR-0002)
 to achieve independent versioning and CI for the plugin,
 accepting that the C ABI surface in ithmb-core (c_api.rs, feature "c") is
 verified by CI but consumed elsewhere.
@@ -648,7 +648,7 @@ Standards compliance: Conventional Commits, editorconfig, typos, cargo-deny lice
   crates.io-only source registry, clean-room MIT (no GPL code from ImageGlass PR #2316)
 ```
 
-**MESO/MICRO:** Upstream references: iOpenPod (profile validation), libgpod (PhotoDB chunk parser), Keith's iPod Photo Reader (multi-frame), clickwheel and OrgZ (C# ArtworkDB), pyithmb (Python YUV reference). Full list in docs/ACKNOWLEDGMENTS.md (33 projects). Downstream: ImageGlass-Ithmb-Plugin, ithmb-codec.dev web decoder, crates.io and PyPI consumers. PR requirements: CI green, tests pass, Conventional Commit message.
+**MESO/MICRO:** Upstream references: iOpenPod (profile validation), libgpod (PhotoDB chunk parser), Keith's iPod Photo Reader (multi-frame), clickwheel and OrgZ (C# ArtworkDB), pyithmb (Python YUV reference). Full list in docs/ACKNOWLEDGMENTS.md (33 projects). Downstream: imageglass-ithmb-plugin, ithmb-codec.dev web decoder, crates.io and PyPI consumers. PR requirements: CI green, tests pass, Conventional Commit message.
 
 ---
 

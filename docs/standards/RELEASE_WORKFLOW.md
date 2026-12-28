@@ -1,7 +1,7 @@
 # Release Workflow — Dev/Public Dual-Repo Standard
 
 **Canonical reference for shipping releases across the ITHMB projects.**
-Applies to `Ithmb-Codec` and `Ithmb-Codec-Web`. Both repos' `AGENTS.md`,
+Applies to `Ithmb-Codec` and `ithmb-codec-web`. Both repos' `AGENTS.md`,
 `docs/RELEASING.md`, and `docs/FEATURES.md` (web) point here — if the workflow
 changes, change THIS file, not the copies.
 
@@ -9,8 +9,8 @@ changes, change THIS file, not the copies.
 
 | Remote | Repo | Visibility | Purpose | CI |
 | ------ | ---- | ---------- | ------- | -- |
-| `origin` | `*-Dev` (e.g. `Ithmb-Codec-Dev`, `Ithmb-Codec-Web-Dev`) | **PRIVATE** | Editing repo — ALL work happens here | CI runs; the development gate |
-| `public` | the public repo (e.g. `Ithmb-Codec`, `Ithmb-Codec-Web`) | **PUBLIC** | Shipped repo — the published code / source-audit mirror | CI runs where configured; green before every tag |
+| `origin` | `*-Dev` (e.g. `ithmb-codec-dev`, `ithmb-codec-web-dev`) | **PRIVATE** | Editing repo — ALL work happens here | CI runs; the development gate |
+| `public` | the public repo (e.g. `Ithmb-Codec`, `ithmb-codec-web`) | **PUBLIC** | Shipped repo — the published code / source-audit mirror | CI runs where configured; green before every tag |
 
 **Dev CI is the development gate; public CI is the release gate.** Both run the
 same workflows. Red dev CI gets fixed forward on dev. (An older revision of

@@ -18,13 +18,13 @@ The C# prototype had the opposite problem: it was a single-purpose Native AOT pl
 
 ## Decision
 
-Extract the C ABI plugin into its **own repository**: [ImageGlass-Ithmb-Plugin](https://github.com/B67687/ImageGlass-Ithmb-Plugin).
+Extract the C ABI plugin into its **own repository**: [imageglass-ithmb-plugin](https://github.com/B67687/imageglass-ithmb-plugin).
 
 ### What was moved
 
 | Item                    | Old location (workspace)      | New location                                                                 |
 | ----------------------- | ----------------------------- | ---------------------------------------------------------------------------- |
-| C ABI `cdylib` crate    | `crates/ithmb-core-cabi/`     | [ImageGlass-Ithmb-Plugin](https://github.com/B67687/ImageGlass-Ithmb-Plugin) |
+| C ABI `cdylib` crate    | `crates/ithmb-core-cabi/`     | [imageglass-ithmb-plugin](https://github.com/B67687/imageglass-ithmb-plugin) |
 | ImageGlass SDK bindings | `cabi/src/ig_sdk/`            | Plugin repo (internal)                                                       |
 | Plugin CI jobs          | `./github/workflows/cabi.yml` | Plugin repo (separate workflow)                                              |
 | Symbol export test      | `cabi/tests/symbol_export.rs` | Plugin repo                                                                  |
@@ -44,7 +44,7 @@ The plugin repository depends on `ithmb-core` as an **external crate** (pulled f
 
 ```toml
 [dependencies]
-ithmb-core = { git = "https://github.com/B67687/Ithmb-Codec" }
+ithmb-core = { git = "https://github.com/B67687/ithmb-codec" }
 ```
 
 This is a one-way dependency. The core library has no knowledge of the plugin or its ABI. No `unsafe_code` allowance is needed in the core workspace.
@@ -52,7 +52,7 @@ This is a one-way dependency. The core library has no knowledge of the plugin or
 ### Release cycle independence
 
 - **Core library** (`ithmb-core`): Ships on its own cadence. PRs, releases, version bumps are independent of the plugin.
-- **Plugin** (`ImageGlass-Ithmb-Plugin`): Ships when the ImageGlass plugin ABI changes or when a new core release is needed. The plugin pins a specific `ithmb-core` version (or Git revision) and can lag behind the latest core release.
+- **Plugin** (`imageglass-ithmb-plugin`): Ships when the ImageGlass plugin ABI changes or when a new core release is needed. The plugin pins a specific `ithmb-core` version (or Git revision) and can lag behind the latest core release.
 
 ### crates.io publishing implications
 
@@ -95,6 +95,6 @@ The plugin is not published to crates.io because its ImageGlass SDK dependency i
 
 - C# Native AOT approach (superseded): [ADR-0001](csharp/0001-use-native-aot-plugin-boundary.md)
 - Migration context: [EVOLUTION.md](../EVOLUTION.md#phase-3-c-abi-split)
-- Plugin repository: [ImageGlass-Ithmb-Plugin](https://github.com/B67687/ImageGlass-Ithmb-Plugin)
+- Plugin repository: [imageglass-ithmb-plugin](https://github.com/B67687/imageglass-ithmb-plugin)
 - ABI integrity standard: [STANDARDS.md](../standards/STANDARDS.md) (C ABI release integrity)
 - Workspace structure: [README.md](../../README.md#c-abi-shared-library)

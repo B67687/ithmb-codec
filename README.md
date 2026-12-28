@@ -29,7 +29,7 @@ A pure Rust codec library, CLI tool, and C ABI shared library for decoding and e
 **Related projects**
 
 - 🌐 [ITHMB Codec Web](https://ithmb-codec.dev/ithmb-decoder/) · [Repo](https://github.com/B67687/ithmb-codec-web) — browser-based decoder, no install, works on any OS, private by default
-- 🖼️ [ImageGlass-Ithmb-Plugin](https://github.com/B67687/ImageGlass-Ithmb-Plugin) — native .ithmb decoding inside ImageGlass
+- 🖼️ [imageglass-ithmb-plugin](https://github.com/B67687/imageglass-ithmb-plugin) — native .ithmb decoding inside ImageGlass
 
 Every surface in the family — web, CLI, Rust crate, Python package, ImageGlass plugin, WASM, C ABI, archived C# — is listed in [docs/SURFACES.md](docs/SURFACES.md), with its version and state.
 
@@ -44,7 +44,7 @@ Every surface in the family — web, CLI, Rust crate, Python package, ImageGlass
 - BGR15 channel-swap for iPhone compatibility
 - JPEG-embedded T-prefix decoding via pure Rust JPEG decoder
 - Cross-platform (Linux x64/ARM64, macOS x64/ARM64, Windows x64)
-- C ABI shared library for FFI integration — see [separate plugin repo](https://github.com/B67687/ImageGlass-Ithmb-Plugin)
+- C ABI shared library for FFI integration — see [separate plugin repo](https://github.com/B67687/imageglass-ithmb-plugin)
 - CLI tool for decoding, inspection, and frame extraction
 - Python bindings (PyO3) for scripting and ML pipelines
 - Full SIMD acceleration (SSE2+AVX2+NEON runtime dispatch) for YUV conversion paths
@@ -196,7 +196,7 @@ The workspace produces four artifacts:
 | `ithmb-codec`  | `libithmb_codec.{so,dylib,pyd}`       | `pip install ithmb-core` (PyPI via maturin)  |
 | `ithmb-gen`    | `ithmb-gen` sample generator binary   | `cargo install --path crates/ithmb-gen`       |
 
-A separate C ABI shared library for ImageGlass integration is maintained at [ImageGlass-Ithmb-Plugin](https://github.com/B67687/ImageGlass-Ithmb-Plugin).
+A separate C ABI shared library for ImageGlass integration is maintained at [imageglass-ithmb-plugin](https://github.com/B67687/imageglass-ithmb-plugin).
 
 ### Cross-compilation
 
@@ -334,7 +334,7 @@ ithmb --raw input.ithmb output.bin
 
 ### C ABI shared library
 
-The C ABI library (`ithmb-core-cabi`) — a `cdylib` implementing the ImageGlass v10 native plugin ABI — is now maintained in its [own repository](https://github.com/B67687/ImageGlass-Ithmb-Plugin) to keep the plugin scope separate from the format codec. It enables integration into the ImageGlass image viewer **(Windows-only)** and provides FFI from any language with C FFI support.
+The C ABI library (`ithmb-core-cabi`) — a `cdylib` implementing the ImageGlass v10 native plugin ABI — is now maintained in its [own repository](https://github.com/B67687/imageglass-ithmb-plugin) to keep the plugin scope separate from the format codec. It enables integration into the ImageGlass image viewer **(Windows-only)** and provides FFI from any language with C FFI support.
 
 ### ithmb-codec (PyO3 bindings)
 

@@ -5,7 +5,7 @@
 This policy covers repos under the B67687 organization related to the Ithmb-Codec project:
 
 - **Ithmb-Codec** — Rust SIMD codec library, CLI tools, and documentation
-- **ImageGlass-Ithmb-Plugin** — ImageGlass v10 native codec plugin
+- **imageglass-ithmb-plugin** — ImageGlass v10 native codec plugin
 - **Ithmb-Codec-Dev** — Website, WASM decoder, and developer tools
 
 ## Reporting a Vulnerability
@@ -13,7 +13,7 @@ This policy covers repos under the B67687 organization related to the Ithmb-Code
 If you discover a security issue in any of our projects — especially the Rust codec library (memory safety) — please report it privately:
 
 - **GitHub Security Advisory** (preferred): https://github.com/B67687/ithmb-codec/security/advisories/new
-- **Web decoder project**: https://github.com/B67687/Ithmb-Codec-Web/security/advisories/new
+- **Web decoder project**: https://github.com/B67687/ithmb-codec-web/security/advisories/new
 - **Response**: We aim to acknowledge within 48 hours and provide a fix timeline within 5 business days.
 
 ## Security Properties

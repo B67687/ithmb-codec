@@ -1,6 +1,6 @@
 # Release Train — Cross-Repo Release Standard (canonical)
 
-**Applies to:** Ithmb-Codec, Imageglass-Ithmb-Plugin, Ithmb-Codec-Web.
+**Applies to:** Ithmb-Codec, imageglass-ithmb-plugin, ithmb-codec-web.
 **Companion:** `docs/standards/RELEASE_WORKFLOW.md` (the dev/public ritual).
 Written from the 1.9.10 / 1.1.4 / 1.4.18 train (2026-09-10), which exposed every
 rule below the hard way. Plugin and Web point here; if the train changes, change
