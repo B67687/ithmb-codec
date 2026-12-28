@@ -16,9 +16,9 @@ Eight faces in total: five ways to use the project, three lower-level or frozen.
 | # | Surface | What it is | Where | State |
 | --- | --- | --- | --- | --- |
 | 1 | **ITHMB Decoder** (web) | Browser app: drag `.ithmb` / `.ipm`, view, export JPEG/PNG/BMP/WebP, batch and ZIP. Runs locally via WASM. | <https://ithmb-codec.dev/ithmb-decoder/> · mirror `B67687/ithmb-codec-web` | Live; web 2.0.1. WASM built from `ithmb-core`. |
-| 2 | **Rust crate** `ithmb-core` | The codec: 53 profiles, 8 decoders, 7 encoders, PhotoDB/ArtworkDB, SIMD. | <https://crates.io/crates/ithmb-core> · `crates/ithmb-core` | Published 1.9.10. This workspace's Cargo version is 1.9.11 (1.9.11 was a Python-distribution rename only). |
-| 3 | **CLI** `ithmb` | Decode, inspect, extract frames; `--open` for database containers. | <https://crates.io/crates/ithmb-cli> · `crates/ithmb-cli` | Published 1.9.5. |
-| 4 | **Python package** `ithmb-core` | PyO3 bindings; `import ithmb_core`. | <https://pypi.org/project/ithmb-core/> · `pymod/` | 1.9.11 on PyPI. |
+| 2 | **Rust crate** `ithmb-core` | The codec: 53 profiles, 8 decoders, 7 encoders, PhotoDB/ArtworkDB, SIMD. | <https://crates.io/crates/ithmb-core> · `crates/ithmb-core` | Release v1.9.13 (2026-12-28). crates.io publish pending — latest there: 1.9.10. |
+| 3 | **CLI** `ithmb` | Decode, inspect, extract frames; `--open` for database containers. | <https://crates.io/crates/ithmb-cli> · `crates/ithmb-cli` | v1.9.6 with v1.9.13. crates.io publish pending — latest there: 1.9.5. |
+| 4 | **Python package** `ithmb-core` | PyO3 bindings; `import ithmb_core`. | <https://pypi.org/project/ithmb-core/> · `pymod/` | 1.9.13 on PyPI (2026-12-28). |
 | 5 | **ImageGlass plugin** | Native `.ithmb` support inside ImageGlass, via the crate from crates.io. | <https://github.com/B67687/imageglass-ithmb-plugin> | v1.1.4, published. |
 
 ### Lower-level or frozen
