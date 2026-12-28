@@ -424,3 +424,22 @@ fn frame_count_and_extract_all_on_short_payload() {
         "short-payload extraction must round-trip"
     );
 }
+
+// ---------------------------------------------------------------------------
+// ArtworkDB external references (#15)
+// ---------------------------------------------------------------------------
+
+#[test]
+fn open_external_reference_artworkdb_reports_external_refs() {
+    let artworkdb = workspace_root().join("samples/reuhno-reference/ArtworkDB");
+    let out = run_ithmb(&["--open", artworkdb.to_str().unwrap()]);
+    assert!(
+        !out.status.success(),
+        "an all-external ArtworkDB has no inline images to write"
+    );
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains("30 of 30 entries reference external .ithmb files"),
+        "stderr should explain the external references, got: {stderr}"
+    );
+}

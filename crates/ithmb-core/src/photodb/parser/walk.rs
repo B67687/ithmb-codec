@@ -11,7 +11,7 @@ use super::{PhotoDbEntry, PhotoDbEntryKind, PhotoDbMetadata};
 // ---------------------------------------------------------------------------
 
 /// Maximum recursion depth when walking the chunk tree.
-const MAX_DEPTH: u32 = 64;
+pub(super) const MAX_DEPTH: u32 = 64;
 
 // ---------------------------------------------------------------------------
 // Public API
@@ -144,19 +144,7 @@ pub(super) fn walk_entries(
                 let mut mhni_pos = pos;
                 let mhni = MhniHeader::parse(data, &mut mhni_pos, little_endian)?;
 
-                let (entry_data, kind) = if mhni.ithmb_offset >= 0 && mhni.image_size > 0 {
-                    let off = mhni.ithmb_offset as usize;
-                    let sz = mhni.image_size as usize;
-                    if off.saturating_add(sz) <= data.len() {
-                        (data[off..off + sz].to_vec(), PhotoDbEntryKind::Inline)
-                    } else {
-                        (Vec::new(), PhotoDbEntryKind::NoData)
-                    }
-                } else if mhni.ithmb_offset == -1 && mhni.image_size > 0 {
-                    (Vec::new(), PhotoDbEntryKind::ExternalReference)
-                } else {
-                    (Vec::new(), PhotoDbEntryKind::NoData)
-                };
+                let (entry_data, kind) = classify_mhni_payload(data, mhni.ithmb_offset, mhni.image_size, mhni_pos);
 
                 entries.push(PhotoDbEntry {
                     format_id: mhni.format_id,
@@ -243,6 +231,44 @@ pub(super) fn walk_entries(
     Ok(())
 }
 
+// ---------------------------------------------------------------------------
+// MHNI payload classification
+// ---------------------------------------------------------------------------
+
+/// Decide whether an MHNI's `ithmb_offset` / `image_size` describe inline data
+/// in this buffer or a reference into an external `.ithmb` file.
+///
+/// A positive offset alone does not make the data inline: on a real
+/// `ArtworkDB` it is an offset into an external `.ithmb` file, and small
+/// values can happen to fall inside the database buffer (the reference
+/// sample's first F1061 offset is 0, so `0 + 6160 <= 7960` is true while the
+/// range is actually the chunk tree). Inline therefore also requires the
+/// range to start at or after the end of this MHNI record.
+///
+/// An external reference keeps its `ithmb_offset` / `image_size` so a caller
+/// can resolve the `.ithmb` file; it is never `NoData` just because the range
+/// does not fit this buffer.
+#[allow(clippy::cast_sign_loss, reason = "strict migration")]
+pub(super) fn classify_mhni_payload(
+    data: &[u8],
+    ithmb_offset: i32,
+    image_size: i32,
+    record_end: usize,
+) -> (Vec<u8>, PhotoDbEntryKind) {
+    let size = usize::try_from(image_size).unwrap_or(0);
+    if let Ok(offset) = usize::try_from(ithmb_offset)
+        && size > 0
+        && offset >= record_end
+        && offset.checked_add(size).is_some_and(|end| end <= data.len())
+    {
+        return (data[offset..offset + size].to_vec(), PhotoDbEntryKind::Inline);
+    }
+    if size > 0 {
+        return (Vec::new(), PhotoDbEntryKind::ExternalReference);
+    }
+    (Vec::new(), PhotoDbEntryKind::NoData)
+}
+
 #[cfg(test)]
 #[allow(clippy::unwrap_used, reason = "strict migration")]
 mod tests {
@@ -310,5 +336,37 @@ mod tests {
         let result = walk_entries(data, 0, 0, true, &mut entries, 0);
         assert!(result.is_ok());
         assert!(entries.is_empty());
+    }
+
+    // -- classify_mhni_payload -----------------------------------------------
+
+    #[test]
+    fn classify_inline_requires_range_after_the_mhni_record() {
+        let data = vec![0u8; 100];
+        // 0..10 fits the buffer but overlaps the record -> external reference.
+        let (payload, kind) = classify_mhni_payload(&data, 0, 10, 30);
+        assert!(payload.is_empty());
+        assert_eq!(kind, PhotoDbEntryKind::ExternalReference);
+        // 40..60 is after the record and fits -> inline.
+        let (payload, kind) = classify_mhni_payload(&data, 40, 20, 30);
+        assert_eq!(payload.len(), 20);
+        assert_eq!(kind, PhotoDbEntryKind::Inline);
+    }
+
+    #[test]
+    fn classify_out_of_buffer_positive_offset_is_external_reference() {
+        let data = vec![0u8; 100];
+        let (payload, kind) = classify_mhni_payload(&data, 90, 20, 30);
+        assert!(payload.is_empty());
+        assert_eq!(kind, PhotoDbEntryKind::ExternalReference);
+    }
+
+    #[test]
+    fn classify_negative_offset_is_external_reference_only_when_sized() {
+        let data = vec![0u8; 100];
+        let (_, kind) = classify_mhni_payload(&data, -1, 20, 30);
+        assert_eq!(kind, PhotoDbEntryKind::ExternalReference);
+        let (_, kind) = classify_mhni_payload(&data, -1, 0, 30);
+        assert_eq!(kind, PhotoDbEntryKind::NoData);
     }
 }

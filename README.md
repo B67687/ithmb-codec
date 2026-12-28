@@ -31,6 +31,8 @@ A pure Rust codec library, CLI tool, and C ABI shared library for decoding and e
 - 🌐 [ITHMB Codec Web](https://ithmb-codec.dev/ithmb-decoder/) · [Repo](https://github.com/B67687/ithmb-codec-web) — browser-based decoder, no install, works on any OS, private by default
 - 🖼️ [ImageGlass-Ithmb-Plugin](https://github.com/B67687/ImageGlass-Ithmb-Plugin) — native .ithmb decoding inside ImageGlass
 
+Every surface in the family — web, CLI, Rust crate, Python package, ImageGlass plugin, WASM, C ABI, archived C# — is listed in [docs/SURFACES.md](docs/SURFACES.md), with its version and state.
+
 **Key features**
 
 - 53 built-in profiles (+ 1 speculative disabled) covering known iPod/iPhone formats

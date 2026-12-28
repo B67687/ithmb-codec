@@ -50,6 +50,20 @@ pub(super) fn open_container(input: &Path) -> Result<()> {
     let images = pipeline::open_ithmb(&data, &std::sync::atomic::AtomicBool::new(false), None)?;
 
     if images.is_empty() {
+        // A container with external references has no inline pixels to decode.
+        // Say so, instead of the generic "no images found".
+        let mut entries = Vec::new();
+        let parsed = ithmb_core::photodb::parser::try_parse_photodb(&data, &mut entries).is_ok();
+        let external = entries
+            .iter()
+            .filter(|e| e.kind == ithmb_core::photodb::parser::PhotoDbEntryKind::ExternalReference)
+            .count();
+        if parsed && external > 0 {
+            bail!(
+                "no inline images: {external} of {} entries reference external .ithmb files (--open does not resolve them yet)",
+                entries.len()
+            );
+        }
         bail!("no images found in container");
     }
 

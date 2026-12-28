@@ -39,11 +39,12 @@ THIS file.
   human Windows QA on the draft → publish.
 - **R3 Web**: rebuild WASM from the public core tag (copy ONLY `.wasm`, drift
   gate) → bump + changelog (names core + WASM provenance) → full local gates →
-  squash to public → public CI green → verify live (site 200 + WASM sha256
-  matches the release build).
-- **Tag policy**: signed `vX.Y.Z` on Codec + Plugin public. Web ships
-  **untagged by policy** (not published to any registry); package.json +
-  changelog + WASM provenance is its version record. No retro-tagging.
+  rebuild the one-orphan-commit mirror and tag it → deploy → verify live (site
+  200 + WASM sha256 matches the release build).
+- **Tag policy**: signed `vX.Y.Z` on Codec + Plugin public. The web mirror
+  carries a `vX.Y.Z` tag pointing at its orphan commit (traceability only —
+  the web is not published to any registry); `package.json` + changelog + WASM
+  provenance is its version record.
 
 ## 4. Reference checklist (audited 2026-09-10; automate per §7)
 

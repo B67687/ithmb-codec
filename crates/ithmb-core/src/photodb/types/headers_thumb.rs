@@ -38,8 +38,11 @@ impl MhniHeader {
     /// Parse an [`MhniHeader`] from `data` at `offset`, advancing `offset` past
     /// the header.
     ///
-    /// Detects the inline (iPod Classic) vs. external (Apple TV/Animal) layout
-    /// variant automatically.
+    /// The layout is a property of the header, not of whether the payload fits
+    /// this buffer: a 36-byte header is the classic layout, a 76-byte header is
+    /// classic when its `width`/`height` fields are plausible dimensions and
+    /// the Apple TV/Animal packed-dims layout otherwise. (iPod Classic
+    /// `ArtworkDB` files also use 76-byte headers with classic field positions.)
     ///
     /// # Errors
     ///
@@ -67,29 +70,38 @@ impl MhniHeader {
         let format_id = read_i32(data, start + 16, little_endian);
         let ithmb_off = read_i32(data, start + 20, little_endian);
         let img_size = read_i32(data, start + 24, little_endian);
+        let classic_width = i32::from(read_u16(data, start + 34, little_endian));
+        let classic_height = i32::from(read_u16(data, start + 32, little_endian));
 
-        let is_inline = ithmb_off >= 0
-            && img_size > 0
-            && (i64::from(ithmb_off)).wrapping_add(i64::from(img_size)) <= data.len() as i64;
+        // A 36-byte header is always classic. A 76-byte header is classic when
+        // the classic width/height fields hold plausible dimensions (iPod
+        // Classic ArtworkDB), and the Apple TV/Animal packed-dims layout
+        // otherwise — where +20 is not an offset but the packed size.
+        let classic_dims = (1..=8192).contains(&classic_width) && (1..=8192).contains(&classic_height);
+        let classic_layout =
+            header_size == Self::SIZE_CLASSIC as u32 || (header_size == Self::SIZE_EXTENDED as u32 && classic_dims);
 
-        if is_inline {
-            if remaining < Self::SIZE_CLASSIC {
+        if classic_layout {
+            let header_len = if header_size == Self::SIZE_CLASSIC as u32 {
+                Self::SIZE_CLASSIC
+            } else {
+                Self::SIZE_EXTENDED
+            };
+            if remaining < header_len {
                 return Err(DecodeError::BufferTooShort {
-                    expected: Self::SIZE_CLASSIC,
+                    expected: header_len,
                     actual: remaining,
                 });
             }
-            let width = i32::from(read_u16(data, start + 34, little_endian));
-            let height = i32::from(read_u16(data, start + 32, little_endian));
-            *offset = start + Self::SIZE_CLASSIC;
+            *offset = start + header_len;
             Ok(Self {
                 magic,
                 header_size,
                 format_id,
                 image_size: img_size,
                 ithmb_offset: ithmb_off,
-                width,
-                height,
+                width: classic_width,
+                height: classic_height,
                 h_padding: 0,
                 v_padding: 0,
             })

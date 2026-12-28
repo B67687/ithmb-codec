@@ -6,6 +6,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/),
 
 ## [Unreleased]
 
+### Fixed
+
+- **ArtworkDB: device layout walker + external-reference classification (#15).**
+  `try_parse_photodb` now walks real iPod Classic ArtworkDB files: variable-length
+  chunk headers (children at `pos + header_size`), total-length / count fields at
+  `+8`, and MHOD containers (`mhii → mhod → mhni → mhod(filename)`). The sample in
+  `samples/reuhno-reference/ArtworkDB` now yields its 30 thumbnail entries with
+  dimensions and offsets matching `manifest.csv` (the walker previously stopped
+  at the MHFD header and produced 0 entries).
+  - Inline-vs-external no longer uses the buffer-fit test: inline requires the
+    range to be inside the buffer **and** to start at or after the end of the
+    MHNI record. Otherwise the entry is an `ExternalReference` and keeps its
+    `ithmb_offset` / `image_size` (a positive offset that happened to fit the
+    buffer — the sample's first F1061 entry, offset 0 — is not pixel data; an
+    out-of-buffer reference is no longer `NoData`).
+  - A 76-byte MHNI header is read with the classic width/height fields when they
+    hold plausible dimensions (iPod Classic ArtworkDB) instead of reusing the
+    same buffer-fit test; Apple TV / Animal packed dimensions otherwise.
+  - The filename MHOD that follows each MHNI is decoded (UTF-16LE) and attached
+    as `ithmb_path`.
+  - `ithmb --open` on an all-external container now reports how many entries
+    reference external `.ithmb` files instead of "no images found".
+  - Tests: `crates/ithmb-core/tests/artworkdb_external_refs.rs`, classification
+    unit tests, a 76-byte classic-layout MHNI test and a CLI message test.
+  - Docs: `docs/FORMAT.md` §3.1.1 (device layout), §3.2.5 (layout detection),
+    §3.2.9 (device MHOD strings).
+
 ## [1.9.11] - 2026-11-27
 
 ### Changed

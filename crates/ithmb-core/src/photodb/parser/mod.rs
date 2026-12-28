@@ -11,6 +11,7 @@
 )]
 
 mod walk;
+mod walk_device;
 
 use crate::error::DecodeError;
 use crate::photodb::types::*;
@@ -123,8 +124,13 @@ pub fn try_parse_photodb(data: &[u8], entries: &mut Vec<PhotoDbEntry>) -> Result
     }
     // `offset` is now 12 (end of the 12-byte MHFD header). Children begin here
     // and extend to the end of the data buffer.
-
-    walk::walk_entries(data, offset, data.len(), little_endian, entries, 0)?;
+    if mhfd.header_size as usize > MhfdHeader::SIZE {
+        // Device ArtworkDB layout: variable-length headers, MHOD containers and
+        // total-length/count fields at +8. See walk_device.rs.
+        walk_device::walk_device_entries(data, 0, data.len(), little_endian, entries, 0)?;
+    } else {
+        walk::walk_entries(data, offset, data.len(), little_endian, entries, 0)?;
+    }
 
     // Post-process: trim JPEG entries that have no matching profile.
     let db = ProfileDb::load_builtin().ok();

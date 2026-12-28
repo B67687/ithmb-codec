@@ -215,6 +215,30 @@ mod tests {
     }
 
     #[test]
+    fn test_mhni_parse_classic_layout_in_76_byte_header() {
+        // iPod Classic ArtworkDB: a 76-byte header whose width/height sit at the
+        // classic positions (height +32, width +34), not packed at +20.
+        let mut data = vec![0u8; 76];
+        data[0..4].copy_from_slice(b"mhni");
+        data[4..8].copy_from_slice(&[76, 0, 0, 0]);
+        data[16..20].copy_from_slice(&[0x25, 0x04, 0, 0]); // format 1061
+        data[20..24].copy_from_slice(&[0, 0, 0, 0]); // ithmb_offset 0
+        data[24..28].copy_from_slice(&[0x10, 0x18, 0, 0]); // image_size 6160
+        data[32..34].copy_from_slice(&[54, 0]); // height 54
+        data[34..36].copy_from_slice(&[55, 0]); // width 55
+
+        let mut offset = 0;
+        let hdr = MhniHeader::parse(&data, &mut offset, true).unwrap();
+        assert_eq!(hdr.header_size, 76);
+        assert_eq!(hdr.format_id, 1061);
+        assert_eq!(hdr.ithmb_offset, 0);
+        assert_eq!(hdr.image_size, 6160);
+        assert_eq!(hdr.width, 55);
+        assert_eq!(hdr.height, 54);
+        assert_eq!(offset, 76);
+    }
+
+    #[test]
     fn test_mhfd_buffer_too_short() {
         let data: &[u8] = b"mhfd\x0c\x00";
         let mut offset = 0;

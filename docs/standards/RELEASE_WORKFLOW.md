@@ -9,12 +9,25 @@ changes, change THIS file, not the copies.
 
 | Remote | Repo | Visibility | Purpose | CI |
 | ------ | ---- | ---------- | ------- | -- |
-| `origin` | `*-Dev` (e.g. `Ithmb-Codec-Dev`, `Ithmb-Codec-Web-Dev`) | **PRIVATE** | Editing repo — ALL work happens here | **Billing-blocked** (private repos need paid minutes) |
-| `public` | the public repo (e.g. `Ithmb-Codec`, `Ithmb-Codec-Web`) | **PUBLIC** | Shipped repo — the live site / published code | **FREE + green** (public repos get free minutes) |
+| `origin` | `*-Dev` (e.g. `Ithmb-Codec-Dev`, `Ithmb-Codec-Web-Dev`) | **PRIVATE** | Editing repo — ALL work happens here | CI runs; the development gate |
+| `public` | the public repo (e.g. `Ithmb-Codec`, `Ithmb-Codec-Web`) | **PUBLIC** | Shipped repo — the published code / source-audit mirror | CI runs where configured; green before every tag |
 
-**Public CI is the gate.** The private dev repo's Actions cannot run (paid-minute
-billing block); the public repo runs the same workflows free. A red dev CI is
-**cosmetic** — check the public repo's runs instead.
+**Dev CI is the development gate; public CI is the release gate.** Both run the
+same workflows. Red dev CI gets fixed forward on dev. (An older revision of
+this file said dev CI was billing-blocked — that was stale.)
+
+## Two public shapes
+
+The mirrors differ; do not apply one repo's history rule to the other.
+
+- **Web (`ithmb-codec-web`)** — public `main` is **one orphan commit** per
+  publish, rebuilt from the allowlisted dev tree (see the web repo's
+  `docs/SOURCE-PUBLISH.md`), with the release tag pointing at it. It is a
+  source-audit mirror and is not a deploy source. No CI on the mirror.
+- **Codec and plugin** — public `main` keeps a **squashed public history**:
+  thematically grouped commits (one per logical unit) cherry-picked from dev
+  and tree-verified. Signed `vX.Y.Z` tags live on public and gate the release
+  workflow.
 
 ## The ritual (every release)
 
@@ -22,31 +35,34 @@ billing block); the public repo runs the same workflows free. A red dev CI is
 2. **Version + changelog on dev.** Bump the version (web: `package.json`;
    Rust: workspace `Cargo.toml` — then `cargo build` once so `Cargo.lock` syncs)
    and add a Keep-a-Changelog entry in the same batch.
-3. **Verify locally** before shipping: web `npm run ci` (lint gates + tests,
-   `BASE_URL` local); Rust `./scripts/local-ci.sh` (the Linux-runnable superset).
+3. **Verify locally** before shipping: web `bun run check:local` (and the
+   Playwright suite, `BASE_URL` local); Rust `./scripts/local-ci.sh`.
 4. **Build the public branch thematically.**
-   - Web: checkout `squash-work` (tracks `public/main`), `git reset --hard public/main`,
-     then `git cherry-pick -n <dev-commits>` into **1–3 thematic commits**
-     (security / features / docs-version). Single-commit releases are a plain
-     `git cherry-pick <dev-commit>` (nothing to squash).
-   - Rust: `git checkout -B public-ship public/main`, `git cherry-pick -n <dev-commits>`
-     (collapse split/revert pairs into one clean commit; exclude stray binaries
-     like core dumps — see rule below).
+   - **Web:** rebuild the orphan commit from the allowlisted dev tree
+     (`docs/SOURCE-PUBLISH.md` in `ithmb-codec-web-dev`). One commit, one tag.
+   - **Codec / plugin:** `git checkout -B public-ship public/main`,
+     `git cherry-pick -n <dev-commits>` (collapse split/revert pairs into one
+     clean commit; exclude stray binaries like core dumps — see rule below).
 5. **Tree-verify before pushing:** `git diff --quiet <dev-head> <public-branch>`
    must exit 0 (identical trees). Never push public without this check.
-6. **Fast-forward public:** `git push public <branch>:main` (web uses
-   `squash-work:main`; Rust uses `public-ship:main`, then delete the branch).
-7. **Tag on public:** `git tag -s vX.Y.Z` + `git push public vX.Y.Z`.
-   codec+plugin tagged, web untagged per RELEASE_TRAIN §3.
-8. **Web deploys itself:** Cloudflare Pages auto-builds from the public repo's
-   `main`. Verify the live site after shipping (version endpoint, core flows).
+6. **Push public:** web — force-push the new orphan commit to `public/main`;
+   codec/plugin — `git push public public-ship:main` (then delete the branch).
+7. **Tag on public:** `git tag -s vX.Y.Z` + `git push public vX.Y.Z` for codec
+   and plugin. The web mirror tag points at the orphan commit (traceability
+   only; the web is not published to a registry).
+8. **Codec publish:** once public CI is green on the tag, `cargo publish`
+   (manual, explicit confirmation) and the tag-gated workflow builds the GitHub
+   Release and PyPI wheels.
+9. **Web deploy:** direct upload to Cloudflare Pages (`bun run build:pages` →
+   `wrangler pages deploy`), not a build from the mirror. Verify the live site
+   after shipping.
 
 ## Rules
 
-- **Never push dev `main` to `public` directly** — always the squash/cherry-pick
+- **Never push dev `main` to `public` directly** — always the squash/orphan
   ritual above, tree-verified.
-- **Never commit directly to `squash-work`** (web) — it is the public mirror;
-  build it from dev commits.
+- **Never append to the web mirror** — it is rebuilt as one orphan commit on
+  every publish.
 - **Keep the trees in sync:** dev `main` and `public/main` must always have
   identical trees. If they diverge (e.g. a correction after shipping), the fix
   is a deliberate, user-approved history rewrite (`--force-with-lease`), not a

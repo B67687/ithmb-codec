@@ -72,11 +72,52 @@ MHFD (root, 12 bytes)
             └─ MHNI (thumbnail info, 36 or 76 bytes)
 ```
 
+### 3.1.1 Device ArtworkDB layout (iPod Classic)
+
+Two chunk layouts exist:
+
+- **Compact** — fixed-size headers (MHFD 12, MHSD 16, MHL 12, MHII 12), as
+  described in §3.2. This is what the synthetic fixtures and the writer build.
+- **Device** — real iPod Classic `ArtworkDB` files (e.g.
+  `samples/reuhno-reference/ArtworkDB`): variable-length headers, total-length
+  fields at `+8`, and MHOD containers.
+
+`try_parse_photodb` picks the walker from the MHFD header size: `12` → compact,
+larger (132 on the reference sample) → device layout.
+
+In the device layout:
+
+- `header_size` (`+4`) is the header length; children start at
+  `pos + header_size`. On the sample: MHFD 132, MHSD 96, MHL 92, MHII 152,
+  MHNI 76, MHOD 24.
+- the field at `+8` is a **total length** for MHFD (whole file), MHSD (section
+  size), MHII (record including children) and MHNI (record including its
+  filename MHOD); a **child count** for MHL (`mhli`); and the **chunk length**
+  for MHOD. Each MHII child of an MHL carries its own total length at `+8`.
+- nesting is `mhii → mhod (tag 2, container) → mhni → mhod (filename)` plus
+  leaf MHODs; MHNI records are not direct children of MHII.
+- MHOD has a 32-bit `tag` at `+12`: tag `2` is a container, tag `3` carries
+  the external filename (`:F1055_1.ithmb`). A string MHOD's payload starts at
+  `pos + header_size` and is `u32 byte_count`, `u32 encoding` (`2` = UTF-16LE),
+  `u32 reserved`, then `byte_count` bytes of text.
+- MHNI has a 76-byte header but uses the **classic** width/height fields at
+  `+32` / `+34` (see §3.2.5).
+
+Inline vs external (`walk::classify_mhni_payload`): a positive `ithmb_offset` is
+not enough to call the data inline. Inline requires the range to be inside the
+buffer **and** to start at or after the end of the MHNI record. Otherwise the
+entry is an `ExternalReference` and keeps `ithmb_offset` / `image_size` so a
+caller can resolve the external `.ithmb` file. On the reference sample all 30
+entries are external references: the first F1061 entry (`offset 0`, `size
+6160`) happens to fit inside the 7960-byte database, but that range is the
+chunk tree, not pixels.
+
 ### 3.2 Chunk Types
 
 #### 3.2.1 MHFD — File Descriptor
 
-The root chunk. Always 12 bytes.
+The root chunk. 12 bytes in the compact layout; device-layout files have a
+larger MHFD (132 bytes on the reference sample — see §3.1.1).
 
 | Offset | Size | Field | Description |
 |---|---|---|---|
@@ -147,6 +188,16 @@ The critical record that maps a `format_id` to a byte range of pixel data. Two v
 
 In the extended variant, `ithmb_offset` is `-1` indicating the pixel data is stored in an external `.ithmb` file rather than inline.
 
+**Layout detection.** A 36-byte header is always classic. A 76-byte header is
+treated as classic when the classic `width` / `height` fields at `+32` / `+34`
+hold plausible dimensions (`1..=8192`) — iPod Classic ArtworkDB uses 76-byte
+headers with the classic field positions — and as Apple TV / Animal (packed
+dimensions at `+20`) otherwise. Whether the pixel data fits the current buffer
+is not a layout signal. Inline-vs-external is decided separately, by
+`walk::classify_mhni_payload`: inline only when the range is inside the buffer
+and starts at or after the end of the MHNI record; otherwise it is an
+`ExternalReference`.
+
 #### 3.2.6 MHBA — Image BGRA Data (Album Container)
 
 Album container. 12 bytes.
@@ -187,6 +238,12 @@ Variable-length data record. The header is 4 bytes.
 | 2 | 2 | size | Size of the data following this header |
 
 The payload following the header is raw bytes (typically UTF-16 null-terminated string data).
+
+Device-layout MHODs (§3.1.1) differ: the header is `header_size` bytes (24 on
+the sample), the 32-bit tag sits at `+12` (2 = container, 3 = filename string),
+and a string payload is `u32 byte_count`, `u32 encoding` (2 = UTF-16LE),
+`u32 reserved`, then the text. An MHNI's filename MHOD follows the MHNI record
+and is attached as `ithmb_path` (leading `:` stripped).
 
 ### 3.3 JPEG Trimming
 
